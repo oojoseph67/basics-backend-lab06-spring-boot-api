@@ -1,0 +1,57 @@
+LABORATORY WORK 6 — SPRING BOOT TASK API
+==========================================
+
+Repository: https://github.com/oojoseph67/basics-backend-lab06-spring-boot-api
+Initial code commit: b1cd850
+
+WHAT WAS BUILT
+--------------
+Spring Boot 3.2.4 REST API (Kotlin 1.9.22, JDK 17) for tasks:
+- `models/Task.kt` — Task and CreateTaskRequest with Jakarta Bean Validation
+  (@NotBlank, @Size, @Min(1), @Max(5))
+- `repositories/InMemoryTaskRepository.kt` — ConcurrentHashMap storage
+- `services/TaskService.kt` — create/get/update/toggle/delete + filters
+- `controllers/TaskController.kt` — REST controller under /api/tasks
+- `controllers/GlobalExceptionHandler.kt` — maps MethodArgumentNotValidException
+  to HTTP 400 with {"errors":[{"field":..,"message":..}]} and not-found errors
+- `Application.kt` — Spring Boot entry point
+
+ENDPOINTS (/api/tasks)
+----------------------
+GET    /api/tasks                 list all
+GET    /api/tasks/{id}            get by id (404 if missing)
+POST   /api/tasks                 create (201)
+PUT    /api/tasks/{id}            update
+PATCH  /api/tasks/{id}/toggle     toggle completed
+DELETE /api/tasks/{id}            delete (204)
+GET    /api/tasks/completed       completed only
+GET    /api/tasks/pending         pending only
+GET    /api/tasks/high-priority   priority > 3
+
+HOW TO RUN
+----------
+    ./gradlew bootRun
+
+SCREENSHOTS (IntelliJ window only)
+----------------------------------
+- screenshots/01-create-and-validate.png — TaskController.kt open; terminal shows
+  POST valid task -> HTTP 201 with generated id, and POST {"title":"","priority":10}
+  -> HTTP 400 with field errors "Title is required" and "Priority must be at most 5".
+- screenshots/02-toggle-and-filters.png  — PATCH /api/tasks/1/toggle -> 200 with
+  completed=true; GET /completed and GET /high-priority return the task.
+
+DELIVERABLES CHECKLIST
+----------------------
+[x] Spring Boot project building and starting with embedded Tomcat
+[x] Layered controller/service/repository structure
+[x] Bean validation + global exception handler
+[x] All required endpoints, filters and toggle
+[x] Screenshots of live requests and validation (IntelliJ window only)
+[x] README.md and notes.txt
+[x] Public GitHub repository pushed
+
+DEVIATIONS / NOTES
+------------------
+- Build uses Gradle Kotlin DSL: Spring Boot 3.2.4, io.spring.dependency-management
+  1.1.4, kotlin("plugin.spring") 1.9.22, kotlin("jvm") 1.9.22, jvmToolchain(17).
+- Storage is in-memory as required by the handout (no JPA in this lab).
